@@ -46,3 +46,18 @@ export const login = async (req, res) => {
 
   res.json({ token, role: user.role });
 };
+
+export const getMe = async (req, res) => {
+  const userId = req.user.id; // Injecté par le middleware authenticate
+
+  const [users] = await pool.execute(
+    'SELECT id, username, email, role, created_at FROM users WHERE id = ?',
+    [userId]
+  );
+
+  if (users.length === 0) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  res.json(users[0]);
+};
