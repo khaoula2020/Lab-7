@@ -1,9 +1,12 @@
+import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
-import { hashPassword } from '../utils/password.js';
+import { hashPassword, verifyPassword } from '../utils/password.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'secret_key_dev';
 
 export const register = async (req, res) => {
   const { username, email, password } = req.body;
-  
+
   // Vérifier si l'utilisateur existe déjà
   const [existing] = await pool.execute(
     'SELECT id FROM users WHERE email = ? OR username = ?', [email, username]
@@ -19,4 +22,27 @@ export const register = async (req, res) => {
   );
 
   res.status(201).json({ message: 'User created successfully', id: result.insertId });
+};
+
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+  const [users] = await pool.execute('SELECT * FROM users WHERE email = ?', [email]);
+
+  if (users.length === 0) {
+    return res.status(401).json({ error: 'Invalid credentials' });
+  }
+
+  const user = users[0];
+  const isMatch = await verifyPassword(password, user.password);
+  if (!isMatch) {
+    return res.status(401).json({ error: 'Invalid credentials' });
+  }
+
+  const token = jwt.sign(
+    { id: user.id, role: user.role },
+    JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+
+  res.json({ token, role: user.role });
 };
