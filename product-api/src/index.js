@@ -5,7 +5,7 @@ import productRoutes from './routes/productRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import errorHandler from './middlewares/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
-import { authenticate, authorize } from './middlewares/auth.js';
+import { authenticate } from './middlewares/auth.js';
 
 const app = express();
 app.use(express.json());
@@ -25,7 +25,7 @@ async function testConnexion() {
 testConnexion();
 
 app.use('/api/auth', authRoutes);
-app.use('/api/products', authenticate, authorize('ADMIN'), productRoutes);
+app.use('/api/products', authenticate, productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use(errorHandler);
 
