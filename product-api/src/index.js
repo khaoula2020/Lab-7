@@ -6,8 +6,10 @@ import categoryRoutes from './routes/categoryRoutes.js';
 import errorHandler from './middlewares/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import { authenticate } from './middlewares/auth.js';
+import cors from 'cors';
 
 const app = express();
+app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
 
 async function testConnexion() {

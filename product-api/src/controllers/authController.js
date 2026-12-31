@@ -41,7 +41,7 @@ export const login = async (req, res) => {
   const token = jwt.sign(
     { id: user.id, role: user.role },
     JWT_SECRET,
-    { expiresIn: '1h' }
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
   );
 
   res.json({ token, role: user.role });
